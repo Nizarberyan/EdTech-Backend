@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  TEACHER
+  ADMIN
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(TEACHER)
+  createdAt DateTime @default(now())
+
+  // Relations
+  sessions Session[] // Sessions taught by this user
+}
+
+model Class {
+  id    String @id @default(uuid())
+  name  String
+  level String
+
+  // Relations
+  students Student[]
+  sessions Session[]
+}
+
+model Subject {
+  id   String @id @default(uuid())
+  name String
+
+  // Relations
+  sessions Session[]
+}
+
+model Student {
+  id          String  @id @default(uuid())
+  firstName   String
+  lastName    String
+  parentEmail String?
+
+  // Relations
+  classId     String
+  class       Class        @relation(fields: [classId], references: [id])
+  attendances Attendance[]
+}
+
+model Session {
+  id      String   @id @default(uuid())
+  startAt DateTime
+  endAt   DateTime
+
+  // Relations
+  classId String
+  class   Class  @relation(fields: [classId], references: [id])
+
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id])
+
+  teacherId String
+  teacher   User   @relation(fields: [teacherId], references: [id])
+
+  attendances Attendance[]
+}
+
+model Attendance {
+  id      String           @id @default(uuid())
+  status  AttendanceStatus
+  remarks String?
+
+  // Relations
+  sessionId String
+  session   Session @relation(fields: [sessionId], references: [id])
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  @@unique([sessionId, studentId])
+}
