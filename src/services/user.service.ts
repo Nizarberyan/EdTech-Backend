@@ -1,6 +1,5 @@
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
-import bcrypt from "bcryptjs";
 
 export class UserService {
     async createUser(user: Prisma.UserCreateInput) {
@@ -12,7 +11,7 @@ export class UserService {
         if (existingUser) {
             throw new Error("User already exists");
         }
-        const hashedPassword = await bcrypt.hash(user.password, 10);
+        const hashedPassword = await Bun.password.hash(user.password);
         return prisma.user.create({
             data: {
                 ...user,
@@ -20,4 +19,5 @@ export class UserService {
             },
         });
     }
+    
 }
