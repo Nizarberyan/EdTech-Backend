@@ -4,6 +4,9 @@
   "scripts": {
     "dev": "bun --hot index.ts"
   },
+  "prisma": {
+    "seed": "bun prisma/seed.ts"
+  },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
     "@types/bun": "latest",
